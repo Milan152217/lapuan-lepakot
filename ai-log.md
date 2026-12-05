@@ -89,3 +89,23 @@ I integrated the suggested code into my existing website, made changes in VS Cod
 ### What I learned
 
 I learned how JavaScript connects with HTML, how to filter content, validate forms, store browser preferences and implement interactive website features.
+
+
+## E4 – AI Usage Log
+
+### How I used AI
+
+- Asked for guidance on API integration and fetch requests.
+- Asked for help understanding pagination and HTTP 429 error handling.
+- Received suggestions for fixing JavaScript and CSS issues.
+- Used AI for guidance when testing and troubleshooting website functionality.
+
+### My contribution
+
+I worked on the website implementation using VS Code, integrating and adapting the code into my existing project. I updated the HTML, JavaScript and CSS files and tested the website using Live Server and browser developer tools.
+
+I verified the API data, pagination, training schedules, customer information, registration confirmation and mobile responsiveness. AI provided coding assistance, explanations and troubleshooting support. Some API error scenarios were not fully tested manually.
+
+### What I learned
+
+During E4, I learned how to integrate APIs, retrieve and display dynamic data, implement pagination and handle API errors. I also improved my understanding of JavaScript, responsive design and website testing.

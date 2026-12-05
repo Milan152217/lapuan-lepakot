@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -26,7 +25,7 @@
         </ul>
     </nav>
 
-    <!-- E3 - Quick Links Popover -->
+    <!-- Quick Links Popover -->
 
     <button type="button" popovertarget="quick-menu">
         Quick Links
@@ -79,11 +78,13 @@
 
         <p>
             Would you like to play floorball?
-            You can register for a free trial practice.
+            You can prepare a registration for a free trial practice.
         </p>
     </section>
 
     <div class="two-column">
+
+        <!-- E3 - Registration form -->
 
         <section>
             <h2>Free Trial Practice Registration</h2>
@@ -156,32 +157,80 @@
                     </p>
                 </div>
 
-                <button type="submit" id="submit-registration" disabled>
+                <button type="submit"
+                        id="submit-registration"
+                        disabled>
                     Check Registration
                 </button>
 
                 <p id="form-status" role="status"></p>
 
                 <noscript>
-                    <p>JavaScript is required to check your registration.</p>
+                    <p>
+                        JavaScript is required to check
+                        your registration.
+                    </p>
                 </noscript>
 
             </form>
 
             <p>
+                This is a demonstration form.
                 Please use sample information when testing.
+                The form is not connected to the club's email.
             </p>
 
         </section>
 
-        <section>
+        <!-- E4 - Customer information from API -->
+
+        <section id="customer-information">
+
             <h2>Contact Information</h2>
 
-            <p><strong>Club:</strong> Lapuan Lepakot ry</p>
+            <p id="customer-status" role="status">
+                Loading customer information...
+            </p>
 
-            <p><strong>Location:</strong> Lapua, Finland</p>
+            <div id="customer-details" hidden>
 
-            <p><strong>Email:</strong> To be confirmed by the club</p>
+                <p>
+                    <strong>Club:</strong>
+                    <span id="customer-company"></span>
+                </p>
+
+                <p>
+                    <strong>Club Type:</strong>
+                    <span id="customer-type"></span>
+                </p>
+
+                <p>
+                    <strong>Location:</strong>
+                    <span id="customer-town"></span>
+                </p>
+
+                <p>
+                    <strong>Contact Person:</strong>
+                    <span id="customer-contact"></span>
+                </p>
+
+                <p>
+                    <strong>Email:</strong>
+                    To be confirmed by the club
+                </p>
+
+            </div>
+
+            <button type="button" id="retry-customer" hidden>
+                Try Again
+            </button>
+
+            <noscript>
+                <p>
+                    JavaScript is required to load
+                    customer information.
+                </p>
+            </noscript>
 
             <h3>Free Trial Practice</h3>
 
@@ -190,9 +239,10 @@
                 and discover our club.
             </p>
 
-            <a href="listing.html" class="cta">
+            <a href="listing.html#training-times" class="cta">
                 View Training Times
             </a>
+
         </section>
 
     </div>

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -26,7 +25,7 @@
         </ul>
     </nav>
 
-    <!-- E3 - Quick Links Popover -->
+    <!-- Quick Links Popover -->
 
     <button type="button" popovertarget="quick-menu">
         Quick Links
@@ -75,119 +74,106 @@
 <main>
 
     <section class="hero">
+
         <h1>Matches and Training Schedule</h1>
 
         <p>
             Find upcoming matches, previous results
             and training schedules.
         </p>
+
     </section>
 
+    <!-- E4 - Match data from API -->
+
     <section>
-        <h2>Upcoming Matches</h2>
 
-        <div class="filter-buttons" role="group" aria-label="Filter matches by team">
+        <h2>Matches and Results</h2>
 
-            <button type="button" data-filter="all" aria-pressed="true">
+        <div class="filter-buttons"
+             role="group"
+             aria-label="Filter matches by team">
+
+            <button type="button"
+                    data-filter="all"
+                    aria-pressed="true">
                 All Teams
             </button>
 
-            <button type="button" data-filter="men" aria-pressed="false">
+            <button type="button"
+                    data-filter="men"
+                    aria-pressed="false">
                 Men
             </button>
 
-            <button type="button" data-filter="women" aria-pressed="false">
+            <button type="button"
+                    data-filter="women"
+                    aria-pressed="false">
                 Women
             </button>
 
-            <button type="button" data-filter="juniors" aria-pressed="false">
+            <button type="button"
+                    data-filter="juniors"
+                    aria-pressed="false">
                 Juniors
             </button>
 
         </div>
 
         <p id="match-status" role="status">
-            Showing 3 of 3 matches
+            Loading matches...
         </p>
 
-        <table id="match-table">
-            <caption>Upcoming match schedule - example data</caption>
+        <div class="table-container">
 
-            <thead>
-                <tr>
-                    <th scope="col">Date</th>
-                    <th scope="col">Team</th>
-                    <th scope="col">Match</th>
-                    <th scope="col">Time</th>
-                    <th scope="col">Location</th>
-                </tr>
-            </thead>
+            <table id="match-table">
 
-            <tbody>
-                <tr data-team="men">
-                    <td>14 November</td>
-                    <td>Men</td>
-                    <td>Lapuan Lepakot vs Example Team</td>
-                    <td>15:00</td>
-                    <td>Lapua Sports Hall</td>
-                </tr>
-
-                <tr data-team="women">
-                    <td>15 November</td>
-                    <td>Women</td>
-                    <td>Lapuan Lepakot vs Example Team</td>
-                    <td>13:00</td>
-                    <td>Lapua Sports Hall</td>
-                </tr>
-
-                <tr data-team="juniors">
-                    <td>21 November</td>
-                    <td>Juniors</td>
-                    <td>Lapuan Lepakot vs Example Team</td>
-                    <td>11:00</td>
-                    <td>Lapua Sports Hall</td>
-                </tr>
-            </tbody>
-        </table>
-    </section>
-
-    <div class="two-column">
-
-        <section>
-            <h2>Previous Results</h2>
-
-            <table>
-                <caption>Previous match results - example data</caption>
+                <caption>Club match schedule and results</caption>
 
                 <thead>
                     <tr>
                         <th scope="col">Date</th>
                         <th scope="col">Team</th>
+                        <th scope="col">Opponent</th>
+                        <th scope="col">Time</th>
+                        <th scope="col">Venue</th>
                         <th scope="col">Result</th>
                     </tr>
                 </thead>
 
-                <tbody>
-                    <tr>
-                        <td>1 November</td>
-                        <td>Men</td>
-                        <td>Lapuan Lepakot 4 - 3 Example Team</td>
-                    </tr>
-
-                    <tr>
-                        <td>31 October</td>
-                        <td>Women</td>
-                        <td>Lapuan Lepakot 2 - 5 Example Team</td>
-                    </tr>
+                <tbody id="match-body">
+                    <!-- Match data loaded from API -->
                 </tbody>
+
             </table>
-        </section>
 
-        <section id="training-times">
-            <h2>Training Times</h2>
+        </div>
 
-            <table>
-                <caption>Weekly training schedule - example data</caption>
+        <button type="button" id="show-more" hidden>
+            Show More
+        </button>
+
+        <button type="button" id="retry-matches" hidden>
+            Try Again
+        </button>
+
+    </section>
+
+    <!-- E4 - Training data from customer API -->
+
+    <section id="training-times">
+
+        <h2>Training Times</h2>
+
+        <p id="training-status" role="status">
+            Loading training schedules...
+        </p>
+
+        <div class="table-container">
+
+            <table id="training-table">
+
+                <caption>Weekly training schedule</caption>
 
                 <thead>
                     <tr>
@@ -198,46 +184,39 @@
                     </tr>
                 </thead>
 
-                <tbody>
-                    <tr>
-                        <td>Juniors</td>
-                        <td>Tuesday</td>
-                        <td>17:00 - 18:00</td>
-                        <td>Lapua Sports Hall</td>
-                    </tr>
-
-                    <tr>
-                        <td>Women</td>
-                        <td>Wednesday</td>
-                        <td>18:30 - 20:00</td>
-                        <td>Lapua Sports Hall</td>
-                    </tr>
-
-                    <tr>
-                        <td>Men</td>
-                        <td>Thursday</td>
-                        <td>19:00 - 20:30</td>
-                        <td>Lapua Sports Hall</td>
-                    </tr>
+                <tbody id="training-body">
+                    <!-- Training data loaded from API -->
                 </tbody>
+
             </table>
-        </section>
 
-    </div>
+        </div>
 
-    <p>
-        All schedules above are sample information
-        and must be confirmed by the club.
-    </p>
+        <button type="button" id="retry-training" hidden>
+            Try Again
+        </button>
+
+    </section>
+
+    <noscript>
+        <p>
+            JavaScript is required to load matches
+            and training schedules.
+        </p>
+    </noscript>
 
     <section class="hero">
+
         <h2>Interested in Playing Floorball?</h2>
 
-        <p>Come and try a free practice session with our club.</p>
+        <p>
+            Come and try a free practice session with our club.
+        </p>
 
         <a href="contact.html" class="cta">
             Sign Up for a Free Trial
         </a>
+
     </section>
 
 </main>
