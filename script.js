@@ -5,9 +5,7 @@
 console.log("Lapuan Lepakot JavaScript is working");
 
 
-// ========================================
 // 1. Match filtering
-// ========================================
 
 const filterButtons = document.querySelectorAll("[data-filter]");
 const matchRows = document.querySelectorAll("#match-table tbody tr");
