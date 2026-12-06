@@ -109,3 +109,22 @@ I verified the API data, pagination, training schedules, customer information, r
 ### What I learned
 
 During E4, I learned how to integrate APIs, retrieve and display dynamic data, implement pagination and handle API errors. I also improved my understanding of JavaScript, responsive design and website testing.
+
+## E5 – AI Usage Log
+
+### How I used AI
+
+- Asked for guidance on React, TypeScript and Vite setup.
+- Received coding assistance with React components, state management and API integration.
+- Asked for help understanding React Router and GitHub Actions.
+- Used AI for guidance when fixing errors, improving mobile responsiveness and preparing documentation.
+
+### My contribution
+
+I worked on the React implementation using VS Code, integrating and adapting the suggested code into my existing project. I created and updated the project files, installed dependencies, configured React Router and prepared the GitHub Actions workflow.
+
+I tested API data retrieval, pagination, match details and mobile responsiveness using browser developer tools. I also measured file sizes for the comparison report and successfully completed the production build. AI provided coding assistance, explanations and troubleshooting support. Final deployment and some API error scenarios still require verification.
+
+### What I learned
+
+During E5, I learned how to develop applications using React and TypeScript, create reusable components, manage application state and implement client-side routing. I also improved my understanding of Vite, GitHub Actions, production builds and the differences between React and vanilla JavaScript.
