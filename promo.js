@@ -2,7 +2,6 @@ const promo = document.getElementById("promo");
 
 const promoUrl =
     "https://vectorsigma.org/briefer/api/v1/promo?customer=2";
-
 async function loadPromo() {
     if (!promo) return;
 

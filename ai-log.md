@@ -128,3 +128,18 @@ I tested API data retrieval, pagination, match details and mobile responsiveness
 ### What I learned
 
 During E5, I learned how to develop applications using React and TypeScript, create reusable components, manage application state and implement client-side routing. I also improved my understanding of Vite, GitHub Actions, production builds and the differences between React and vanilla JavaScript.
+
+## Live Coding – AI Usage Log
+
+### How I used AI
+
+- Asked for guidance on campaign API integration.
+- Used AI for guidance on error handling, testing and Git commands.
+
+### My contribution
+
+I updated the homepage, created the JavaScript file and integrated the suggested code using VS Code. I tested the campaign display, reveal button, new campaign simulation and HTTP 500 error handling. I also committed and pushed the implementation to GitHub.
+
+### What I learned
+
+I improved my understanding of dynamic API content, DOM manipulation, LocalStorage, campaign identification and API error handling.
