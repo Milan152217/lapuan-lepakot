@@ -1,5 +1,4 @@
-
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
     Routes,
     Route,
@@ -8,9 +7,13 @@ import {
     useParams
 } from "react-router-dom";
 
-import type { Match, Customer, TeamFilter } from "./types";
+import { useQuery } from "@tanstack/react-query";
 
-import { getMatches, getCustomer } from "./api";
+import type { Match, TeamFilter } from "./types";
+
+import { getMatches } from "./api";
+import { useMatches } from "./useMatches";
+import { useCustomer } from "./useCustomer";
 
 import MatchList from "./MatchList";
 import FilterBar from "./FilterBar";
@@ -19,9 +22,7 @@ import MatchDetails from "./MatchDetails";
 
 import "./App.css";
 
-
 // Restore saved team filter
-
 function getSavedFilter(): TeamFilter {
     try {
         const saved = localStorage.getItem("selectedTeam");
@@ -41,9 +42,7 @@ function getSavedFilter(): TeamFilter {
     return "all";
 }
 
-
 // Match team categories
-
 function getTeamCategory(team: string): string {
     const name = (team || "").trim().toLowerCase();
 
@@ -62,104 +61,86 @@ function getTeamCategory(team: string): string {
     return "other";
 }
 
-
 // Match details route
-
-interface DetailsRouteProps {
-    matches: Match[];
-}
-
-function DetailsRoute({ matches }: DetailsRouteProps) {
+function DetailsRoute() {
     const { id } = useParams<{ id: string }>();
+
+    const matchesQuery = useMatches();
+
+    const matches =
+        matchesQuery.data?.pages.flatMap(page => page.items) ?? [];
 
     const existingMatch = matches.find(match => match.id === id);
 
-    const [foundMatch, setFoundMatch] = useState<Match | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
-    const [retry, setRetry] = useState(0);
+    const nextCursor =
+        matchesQuery.data?.pages.at(-1)?.next ?? undefined;
 
-    useEffect(() => {
-        if (existingMatch) {
-            return;
-        }
+    // Search remaining pages only when necessary
+    const detailsQuery = useQuery({
+        queryKey: ["match", 2, id, nextCursor],
 
-        let active = true;
+        enabled:
+            Boolean(id) &&
+            matchesQuery.isSuccess &&
+            !existingMatch &&
+            Boolean(nextCursor),
 
-        async function findMatch() {
-            setLoading(true);
-            setError("");
-            setFoundMatch(null);
+        queryFn: async ({ signal }): Promise<Match | null> => {
+            let cursor = nextCursor;
+            const visited = new Set<string>();
 
-            try {
-                let cursor: string | undefined;
-                const visited = new Set<string>();
-
-                do {
-                    const data = await getMatches(cursor);
-
-                    if (!active) return;
-
-                    if (!Array.isArray(data.items)) {
-                        throw new Error("Invalid match data.");
-                    }
-
-                    const match = data.items.find(
-                        item => item.id === id
-                    );
-
-                    if (match) {
-                        setFoundMatch(match);
-                        return;
-                    }
-
-                    cursor = data.next ?? undefined;
-
-                    if (cursor) {
-                        if (visited.has(cursor)) {
-                            throw new Error("Invalid pagination.");
-                        }
-
-                        visited.add(cursor);
-                    }
-
-                } while (cursor);
-
-            } catch {
-                if (active) {
-                    setError("Could not load match details.");
+            while (cursor) {
+                if (visited.has(cursor)) {
+                    throw new Error("Invalid pagination.");
                 }
-            } finally {
-                if (active) {
-                    setLoading(false);
+
+                visited.add(cursor);
+
+                const data = await getMatches(cursor, signal);
+
+                const match = data.items.find(
+                    item => item.id === id
+                );
+
+                if (match) {
+                    return match;
                 }
+
+                cursor = data.next ?? undefined;
             }
+
+            return null;
         }
-
-        void findMatch();
-
-        return () => {
-            active = false;
-        };
-
-    }, [id, existingMatch, retry]);
+    });
 
     if (existingMatch) {
         return <MatchDetails matches={[existingMatch]} />;
     }
 
-    if (loading) {
+    if (
+        matchesQuery.isPending ||
+        (nextCursor && detailsQuery.isPending &&
+            !matchesQuery.isError)
+    ) {
         return <p role="status">Loading match details...</p>;
     }
 
-    if (error) {
+    if (matchesQuery.isError || detailsQuery.isError) {
         return (
             <section>
-                <p role="alert">{error}</p>
+                <p role="alert">
+                    Could not load match details.
+                </p>
 
                 <button
                     type="button"
-                    onClick={() => setRetry(value => value + 1)}
+                    onClick={() => {
+                        if (matchesQuery.isError) {
+                            void matchesQuery.refetch();
+                        } else {
+                            void detailsQuery.refetch();
+                        }
+                    }}
                 >
                     Try Again
                 </button>
@@ -173,115 +154,38 @@ function DetailsRoute({ matches }: DetailsRouteProps) {
 
     return (
         <MatchDetails
-            matches={foundMatch ? [foundMatch] : []}
+            matches={
+                detailsQuery.data ? [detailsQuery.data] : []
+            }
         />
     );
 }
 
-
 // Main React application
-
 export default function App() {
 
-    const [matches, setMatches] = useState<Match[]>([]);
-
-    const [customer, setCustomer] =
-        useState<Customer | null>(null);
+    const matchesQuery = useMatches();
+    const customerQuery = useCustomer();
 
     const [selectedTeam, setSelectedTeam] =
         useState<TeamFilter>(getSavedFilter);
 
-    const [nextCursor, setNextCursor] =
-        useState<string | null>(null);
+    // Read matches from TanStack Query cache
+    const allMatches =
+        matchesQuery.data?.pages.flatMap(page => page.items) ?? [];
 
-    const [total, setTotal] = useState(0);
+    const matches = Array.from(
+        new Map(
+            allMatches.map(match => [match.id, match])
+        ).values()
+    );
 
-    const [loading, setLoading] = useState(true);
+    const total =
+        matchesQuery.data?.pages[0]?.total ?? matches.length;
 
-    const [error, setError] = useState("");
-
-    const [customerLoading, setCustomerLoading] =
-        useState(true);
-
-    const [customerError, setCustomerError] =
-        useState("");
-
-    const [reload, setReload] = useState(0);
-
-    const [customerReload, setCustomerReload] =
-        useState(0);
-
-
-    // Load initial match data
-
-    useEffect(() => {
-        let active = true;
-
-        getMatches()
-            .then(data => {
-                if (!active) return;
-
-                if (!Array.isArray(data.items)) {
-                    throw new Error("Invalid match data.");
-                }
-
-                setMatches(data.items);
-                setNextCursor(data.next ?? null);
-                setTotal(data.total ?? data.items.length);
-            })
-            .catch(() => {
-                if (active) {
-                    setError(
-                        "Could not load matches. Please try again."
-                    );
-                }
-            })
-            .finally(() => {
-                if (active) {
-                    setLoading(false);
-                }
-            });
-
-        return () => {
-            active = false;
-        };
-
-    }, [reload]);
-
-
-    // Load customer information
-
-    useEffect(() => {
-        let active = true;
-
-        getCustomer()
-            .then(data => {
-                if (active) {
-                    setCustomer(data);
-                }
-            })
-            .catch(() => {
-                if (active) {
-                    setCustomerError(
-                        "Could not load club information."
-                    );
-                }
-            })
-            .finally(() => {
-                if (active) {
-                    setCustomerLoading(false);
-                }
-            });
-
-        return () => {
-            active = false;
-        };
-
-    }, [customerReload]);
-
+    const customer = customerQuery.data;
 
     // Change and save team filter
-
     function changeFilter(team: TeamFilter) {
         setSelectedTeam(team);
 
@@ -292,88 +196,22 @@ export default function App() {
         }
     }
 
-
     // Filter loaded matches
-
     const filteredMatches = matches.filter(match =>
         selectedTeam === "all" ||
         getTeamCategory(match.team) === selectedTeam
     );
 
-
-    // Load next page
-
-    async function loadMore() {
-        if (!nextCursor || loading) {
-            return;
-        }
-
-        setLoading(true);
-        setError("");
-
-        try {
-            const data = await getMatches(nextCursor);
-
-            if (!Array.isArray(data.items)) {
-                throw new Error("Invalid match data.");
-            }
-
-            setMatches(previous => {
-                const existingIds = new Set(
-                    previous.map(match => match.id)
-                );
-
-                return [
-                    ...previous,
-                    ...data.items.filter(
-                        match => !existingIds.has(match.id)
-                    )
-                ];
-            });
-
-            setNextCursor(
-                data.next === nextCursor
-                    ? null
-                    : data.next ?? null
-            );
-
-            setTotal(data.total ?? total);
-
-        } catch {
-            setError(
-                "Could not load more matches. Please try again."
-            );
-        } finally {
-            setLoading(false);
-        }
-    }
-
-
-    // Retry match request
-
+    // Retry failed match request
     function retryMatches() {
-        if (matches.length > 0 && nextCursor) {
-            void loadMore();
-            return;
+        if (matchesQuery.isFetchNextPageError) {
+            void matchesQuery.fetchNextPage();
+        } else {
+            void matchesQuery.refetch();
         }
-
-        setError("");
-        setLoading(true);
-        setReload(previous => previous + 1);
     }
-
-
-    // Retry customer request
-
-    function retryCustomer() {
-        setCustomerError("");
-        setCustomerLoading(true);
-        setCustomerReload(previous => previous + 1);
-    }
-
 
     // Matches page
-
     const matchesPage = (
         <>
             <section className="hero">
@@ -396,15 +234,27 @@ export default function App() {
                     onFilterChange={changeFilter}
                 />
 
-                {loading && (
+                {matchesQuery.isFetching &&
+                    matchesQuery.failureCount > 0 && (
+                    <p role="status">
+                        Server busy. Trying again
+                        ({matchesQuery.failureCount}/3)...
+                    </p>
+                )}
+
+                {matchesQuery.isPending &&
+                    matchesQuery.failureCount === 0 && (
                     <p role="status">
                         Loading matches...
                     </p>
                 )}
 
-                {error && (
+                {matchesQuery.isError && (
                     <div role="alert">
-                        <p>{error}</p>
+                        <p>
+                            Could not load matches.
+                            Please try again.
+                        </p>
 
                         <button
                             type="button"
@@ -415,7 +265,8 @@ export default function App() {
                     </div>
                 )}
 
-                {!loading && !error && matches.length === 0 && (
+                {matchesQuery.isSuccess &&
+                    matches.length === 0 && (
                     <p role="status">
                         No matches available.
                     </p>
@@ -429,21 +280,33 @@ export default function App() {
                             ({total} total).
                         </p>
 
-                        <div className="table-container">
-                            <MatchList
-                                matches={filteredMatches}
-                            />
-                        </div>
+                        {filteredMatches.length === 0 ? (
+                            <p>
+                                No matches for the selected team
+                                in the loaded results.
+                            </p>
+                        ) : (
+                            <div className="table-container">
+                                <MatchList
+                                    matches={filteredMatches}
+                                />
+                            </div>
+                        )}
                     </>
                 )}
 
-                {nextCursor && !error && (
+                {matchesQuery.hasNextPage &&
+                    !matchesQuery.isError && (
                     <button
                         type="button"
-                        onClick={loadMore}
-                        disabled={loading}
+                        onClick={() =>
+                            void matchesQuery.fetchNextPage()
+                        }
+                        disabled={matchesQuery.isFetching}
                     >
-                        {loading ? "Loading..." : "Show More"}
+                        {matchesQuery.isFetchingNextPage
+                            ? "Loading..."
+                            : "Show More"}
                     </button>
                 )}
 
@@ -451,9 +314,7 @@ export default function App() {
         </>
     );
 
-
     // Training page
-
     const trainingPage = (
         <>
             <section className="hero">
@@ -465,34 +326,38 @@ export default function App() {
                 </p>
             </section>
 
-            {customerLoading && (
+            {customerQuery.isPending && (
                 <section>
                     <h2>Training Schedule</h2>
 
                     <p role="status">
-                        Loading training schedules...
+                        {customerQuery.failureCount > 0
+                            ? `Server busy. Trying again (${customerQuery.failureCount}/3)...`
+                            : "Loading training schedules..."}
                     </p>
                 </section>
             )}
 
-            {customerError && (
+            {customerQuery.isError && (
                 <section>
                     <h2>Training Schedule</h2>
 
                     <p role="alert">
-                        {customerError}
+                        Could not load club information.
                     </p>
 
                     <button
                         type="button"
-                        onClick={retryCustomer}
+                        onClick={() =>
+                            void customerQuery.refetch()
+                        }
                     >
                         Try Again
                     </button>
                 </section>
             )}
 
-            {!customerLoading && !customerError && customer && (
+            {customer && (
                 <>
                     <TrainingList
                         training={customer.training ?? []}
@@ -524,15 +389,13 @@ export default function App() {
                 </>
             )}
 
-            {!customerLoading && !customerError && !customer && (
+            {customerQuery.isSuccess && !customer && (
                 <p>No club information available.</p>
             )}
         </>
     );
 
-
     // Application layout and routes
-
     return (
         <>
             <header>
@@ -579,9 +442,7 @@ export default function App() {
 
                     <Route
                         path="/match/:id"
-                        element={
-                            <DetailsRoute matches={matches} />
-                        }
+                        element={<DetailsRoute />}
                     />
 
                     <Route

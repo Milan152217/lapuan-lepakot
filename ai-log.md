@@ -143,3 +143,19 @@ I updated the homepage, created the JavaScript file and integrated the suggested
 ### What I learned
 
 I improved my understanding of dynamic API content, DOM manipulation, LocalStorage, campaign identification and API error handling.
+
+## E6 – TanStack Query
+
+### How I used AI
+- Used AI to implement query hooks, caching and pagination.
+- Received assistance with HTTP 429 error handling and retry configuration.
+- Used AI guidance for browser testing and production build verification.
+
+### My contribution
+I integrated the suggested code using VS Code and tested
+pagination, match details, automatic retries, error messages
+and cache reuse. I also verified the production build.
+
+### What I learned
+I improved my understanding of TanStack Query, server-state
+management, caching, infinite queries and API error handling.
