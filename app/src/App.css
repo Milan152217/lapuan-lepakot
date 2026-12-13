@@ -168,3 +168,56 @@ nav a.active {
 .match-details {
     line-height: 1.8;
 }
+
+
+/* E8 - Individual team filter */
+
+.team-filters {
+    margin-bottom: 20px;
+}
+
+.specific-team-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+.specific-team-filter label {
+    font-weight: bold;
+    color: #2e2a24;
+}
+
+.specific-team-filter select {
+    width: 100%;
+    max-width: 320px;
+    padding: 12px;
+    border: 2px solid #8a5a2b;
+    border-radius: 6px;
+    background-color: #ffffff;
+    color: #2e2a24;
+    font-family: inherit;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.specific-team-filter select:focus-visible {
+    outline: 3px solid #8a5a2b;
+    outline-offset: 3px;
+}
+
+.filter-help {
+    font-size: 14px;
+    color: #5c5145;
+    margin: 0;
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 600px) {
+    .specific-team-filter select {
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+}

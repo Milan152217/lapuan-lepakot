@@ -1,7 +1,7 @@
 
-
 // Lapuan Lepakot ry
-// Exercise E4 - API Integration
+// E4 - API Integration
+// E8 - Individual Team Filtering
 
 const API = "https://vectorsigma.org/briefer/api/v1";
 const CUSTOMER = 2;
@@ -183,6 +183,7 @@ const matchStatus = document.querySelector("#match-status");
 const showMoreButton = document.querySelector("#show-more");
 const retryMatchesButton = document.querySelector("#retry-matches");
 const filterButtons = document.querySelectorAll("[data-filter]");
+const specificTeam = document.querySelector("#specific-team");
 
 if (matchBody && matchStatus) {
 
@@ -206,7 +207,17 @@ if (matchBody && matchStatus) {
         console.warn("LocalStorage is unavailable.");
     }
 
-    const validTeams = ["all", "men", "women", "juniors"];
+    // E8 - Support individual teams
+
+    const validTeams = [
+        "all",
+        "men",
+        "women",
+        "juniors",
+        "boys u12",
+        "girls u12",
+        "boys u15"
+    ];
 
     if (!validTeams.includes(selectedTeam)) {
 
@@ -224,11 +235,18 @@ if (matchBody && matchStatus) {
 
         let visibleCount = 0;
 
+        // Synchronize individual team dropdown
+
+        if (specificTeam) {
+            specificTeam.value = selectedTeam;
+        }
+
         for (const row of rows) {
 
             const matchesTeam =
                 selectedTeam === "all" ||
-                row.dataset.team === selectedTeam;
+                row.dataset.team === selectedTeam ||
+                row.dataset.specificTeam === selectedTeam;
 
             row.hidden = !matchesTeam;
 
@@ -279,6 +297,11 @@ if (matchBody && matchStatus) {
 
         row.dataset.team = getTeamCategory(match.team);
 
+        // E8 - Store the individual team name
+
+        row.dataset.specificTeam =
+            safeText(match.team, "").trim().toLowerCase();
+
         createCell(row, formatDate(match.date));
         createCell(row, match.team);
         createCell(row, match.opponent);
@@ -310,6 +333,10 @@ if (matchBody && matchStatus) {
 
         for (const button of filterButtons) {
             button.disabled = true;
+        }
+
+        if (specificTeam) {
+            specificTeam.disabled = true;
         }
 
         matchStatus.textContent = "Loading matches...";
@@ -391,8 +418,38 @@ if (matchBody && matchStatus) {
                 button.disabled = false;
             }
 
+            if (specificTeam) {
+                specificTeam.disabled = false;
+            }
+
             filterMatches();
         }
+    }
+
+
+    // Change and save selected team
+
+    function changeTeam(team) {
+
+        if (!validTeams.includes(team)) {
+            return;
+        }
+
+        selectedTeam = team;
+
+        try {
+
+            localStorage.setItem(
+                "selectedTeam",
+                selectedTeam
+            );
+
+        } catch (error) {
+
+            console.warn("Could not save the selected team.");
+        }
+
+        filterMatches();
     }
 
 
@@ -402,21 +459,20 @@ if (matchBody && matchStatus) {
 
         button.addEventListener("click", () => {
 
-            selectedTeam = button.dataset.filter;
+            changeTeam(button.dataset.filter);
+        });
+    }
 
-            try {
 
-                localStorage.setItem(
-                    "selectedTeam",
-                    selectedTeam
-                );
+    // E8 - Individual team dropdown event
 
-            } catch (error) {
+    if (specificTeam) {
 
-                console.warn("Could not save the selected team.");
-            }
+        specificTeam.value = selectedTeam;
 
-            filterMatches();
+        specificTeam.addEventListener("change", () => {
+
+            changeTeam(specificTeam.value);
         });
     }
 
@@ -440,7 +496,9 @@ if (matchBody && matchStatus) {
     });
 
 
-    // Load the first page automatically
+    // Restore filter and load the first page
+
+    filterMatches();
 
     loadMatches(true);
 }

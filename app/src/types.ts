@@ -1,4 +1,5 @@
-// TypeScript types for Lapuan Lepakot API
+
+ // TypeScript types for Lapuan Lepakot API
 
 export interface Match {
     id: string;
@@ -35,4 +36,10 @@ export interface MatchResponse {
 }
 
 export type TeamFilter =
-    "all" | "men" | "women" | "juniors";
+    | "all"
+    | "men"
+    | "women"
+    | "juniors"
+    | "boys u12"
+    | "girls u12"
+    | "boys u15";

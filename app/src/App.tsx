@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import {
     Routes,
@@ -31,7 +32,10 @@ function getSavedFilter(): TeamFilter {
             saved === "all" ||
             saved === "men" ||
             saved === "women" ||
-            saved === "juniors"
+            saved === "juniors" ||
+            saved === "boys u12" ||
+            saved === "girls u12" ||
+            saved === "boys u15"
         ) {
             return saved;
         }
@@ -196,10 +200,11 @@ export default function App() {
         }
     }
 
-    // Filter loaded matches
+    // Filter loaded matches by category or individual team
     const filteredMatches = matches.filter(match =>
         selectedTeam === "all" ||
-        getTeamCategory(match.team) === selectedTeam
+        getTeamCategory(match.team) === selectedTeam ||
+        (match.team || "").trim().toLowerCase() === selectedTeam
     );
 
     // Retry failed match request
