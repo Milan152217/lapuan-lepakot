@@ -159,3 +159,19 @@ and cache reuse. I also verified the production build.
 ### What I learned
 I improved my understanding of TanStack Query, server-state
 management, caching, infinite queries and API error handling.
+
+## E8 – Final Project
+
+### How I used AI
+- Used AI to implement LocalStorage functionality for remembering team selections.
+- Received assistance with dropdown styling and mobile responsiveness.
+- Used AI guidance for functionality testing and Git commands.
+- Received assistance with preparing the handover document.
+
+### My contribution
+
+I integrated the suggested code using VS Code and tested individual team filtering, pagination, saved team preferences and mobile responsiveness. I also verified the React production build and checked that the homepage promotional campaign still worked.
+
+### What I learned
+
+I improved my understanding of team filtering, LocalStorage, React state management, responsive design and regression testing. I also learned how to prepare a website for final customer handover.
